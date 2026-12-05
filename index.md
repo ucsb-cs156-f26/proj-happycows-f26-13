@@ -171,8 +171,11 @@ is not counted, so the list below shows the last run of each workflow on main.
   label= (empty) leaves only the value; the column heading says what it is.
   Checks is by the head commit (headRefOid), which is the commit of the newest
   reports, since the page is published again on every push to a pull request.
-  Behind main needs the branch to be in this repository, so a pull request
-  from a fork gets a hyphen there.
+  Behind main and Beyond main compare the branch with main both ways: the
+  commits on main that the branch does not have, and the commits on the
+  branch that main does not have (ucsb-cs156/workflows#112).  They need the
+  branch to be in this repository, so a pull request from a fork gets a
+  hyphen in both.
 {% endcomment %}
 {%- assign shields = "https://img.shields.io/github" %}
 <table>
@@ -185,6 +188,7 @@ is not counted, so the list below shows the last run of each workflow on main.
 <th>State</th>
 <th>Checks</th>
 <th>Behind main</th>
+<th>Beyond main</th>
 <th>Updated</th>
 </tr>
 </thead>
@@ -199,8 +203,10 @@ is not counted, so the list below shows the last run of each workflow on main.
 <td><a href="{{pr.url}}/checks"><img alt="Checks of PR {{pr.number}}" src="{{ shields }}/check-runs/{{ site.repo }}/{{ pr.headRefOid }}?label="></a></td>
 {% if pr.isCrossRepository -%}
 <td title="The branch of this PR is in a fork, so this page cannot compare it with main.">-</td>
+<td title="The branch of this PR is in a fork, so this page cannot compare it with main.">-</td>
 {%- else -%}
 <td><a href="https://github.com/{{ site.repo }}/compare/{{ pr.headRefName | uri_escape }}...main"><img alt="Commits on main that PR {{pr.number}} does not have" src="{{ shields }}/commits-difference/{{ site.repo }}?base={{ pr.headRefName | url_encode }}&amp;head=main&amp;label="></a></td>
+<td><a href="https://github.com/{{ site.repo }}/compare/main...{{ pr.headRefName | uri_escape }}"><img alt="Commits in PR {{pr.number}} ({{ pr.headRefName | escape }}) that main does not have" src="{{ shields }}/commits-difference/{{ site.repo }}?base=main&amp;head={{ pr.headRefName | url_encode }}&amp;label="></a></td>
 {%- endif %}
 <td><a href="{{pr.url}}"><img alt="Last update of PR {{pr.number}}" src="{{ shields }}/pulls/detail/last-update/{{ site.repo }}/{{ pr.number }}?label="></a></td>
 </tr>
@@ -208,7 +214,7 @@ is not counted, so the list below shows the last run of each workflow on main.
 </tbody>
 </table>
 
-State, Checks, Behind main and Updated are live, so they can be newer than the
+State, Checks, Behind main, Beyond main and Updated are live, so they can be newer than the
 rest of this page: a pull request merged since the page was published is still
 listed, but its State already says merged.
 
@@ -342,7 +348,7 @@ No pull request closed in the last {{ site.closed_pull_requests_days | default: 
 
 * The badges come from [shields.io](https://shields.io) and, for the workflows on main, from GitHub. Your browser fetches them each time the page is opened, so they are current, but a change can take a few minutes to show: each badge is cached for a short while.
 * The **Checks** badge of a pull request is about the checks of its newest commit. A ✅ or ❌ after a report is about the run that made that report, which can be older, or part of a rebuild of the whole site, so the two can disagree.
-* A ✅ or a ❌ after a link, in any of the tables, shows whether the run that made that report passed or failed. The number before it is the report's main figure: instruction coverage for jacoco, mutation coverage for pitest, statement coverage for coverage, and the mutation score for stryker. It is rounded to one decimal, but never up to 100%. **N/A ❌** means that the latest run failed before it wrote a report. A link without a mark is a report whose workflow did not record how its run ended.
+* A ✅ or a ❌ after a link, in any of the tables, shows whether the run that made that report passed or failed. The number before it is the report's main figure: instruction coverage for jacoco, mutation coverage for pitest, statement coverage for coverage, the mutation score for stryker, and the share of components that have a story for Storybook Coverage. It is rounded to one decimal (for Storybook Coverage, to a whole percent), but never up to 100%. Storybook Coverage fails when it is below the minimum that the repository sets, if any. **N/A ❌** means that the latest run failed before it wrote a report. A link without a mark is a report whose workflow did not record how its run ended.
 * If a cell in the PR tables says "N/A" when you expect a report, check that the appropriate [Github Actions](https://github.com/{{site.repo}}/actions) workflow completed successfully.
 * You can also check the contents of the [gh-pages branch of this repo](https://github.com/{{site.repo}}/tree/gh-pages) to see whether it has the appropriate directory.
 * A report that is linked for a PR may come from an earlier commit of that PR, if later commits did not touch that part of the code.
